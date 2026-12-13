@@ -1,0 +1,107 @@
+# This remote repository is a reusable-library distribution surface.
+# Application runtime, personal WYW data, credentials, and project operations
+# remain local and are intentionally excluded from Git.
+/*
+
+# Repository policy: allow only reusable packages, their tests/docs, and
+# minimal public project metadata.
+!/.gitignore
+!/LICENSE
+!/README.md
+!/pyproject.toml
+!/packages/
+!/tests/
+!/scripts/
+
+# Reusable library packages only.
+/packages/*
+!/packages/wyw_temporal/
+!/packages/wyw_memory/
+!/packages/wyw_distillation/
+!/packages/wyw_providers/
+!/packages/wyw_redaction/
+
+/packages/wyw_temporal/*
+!/packages/wyw_temporal/pyproject.toml
+!/packages/wyw_temporal/README.md
+!/packages/wyw_temporal/src/
+/packages/wyw_temporal/src/*
+!/packages/wyw_temporal/src/wyw_temporal/
+/packages/wyw_temporal/src/wyw_temporal/*.py
+
+/packages/wyw_memory/*
+!/packages/wyw_memory/pyproject.toml
+!/packages/wyw_memory/README.md
+!/packages/wyw_memory/src/
+/packages/wyw_memory/src/*
+!/packages/wyw_memory/src/wyw_memory/
+/packages/wyw_memory/src/wyw_memory/*.py
+
+/packages/wyw_distillation/*
+!/packages/wyw_distillation/pyproject.toml
+!/packages/wyw_distillation/README.md
+!/packages/wyw_distillation/src/
+/packages/wyw_distillation/src/*
+!/packages/wyw_distillation/src/wyw_distillation/
+/packages/wyw_distillation/src/wyw_distillation/*.py
+
+/packages/wyw_providers/*
+!/packages/wyw_providers/pyproject.toml
+!/packages/wyw_providers/README.md
+!/packages/wyw_providers/src/
+/packages/wyw_providers/src/*
+!/packages/wyw_providers/src/wyw_providers/
+/packages/wyw_providers/src/wyw_providers/*.py
+
+/packages/wyw_redaction/*
+!/packages/wyw_redaction/pyproject.toml
+!/packages/wyw_redaction/README.md
+!/packages/wyw_redaction/src/
+/packages/wyw_redaction/src/*
+!/packages/wyw_redaction/src/wyw_redaction/
+/packages/wyw_redaction/src/wyw_redaction/*.py
+
+# Tests must exercise only the reusable libraries.
+/tests/*
+!/tests/test_foundation.py
+# Test runner for the reusable libraries only.
+/scripts/*
+!/scripts/test.sh
+
+# Python/build artifacts are never committed.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Defense in depth: never stage local runtime state or secrets.
+.env
+.env.*
+*.pem
+*.key
+secrets/
+credentials/
+data/
+snapshots/
+logs/
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Re-allow reusable Python source after the generic bytecode rule above.
+!packages/wyw_temporal/src/wyw_temporal/*.py
+!packages/wyw_memory/src/wyw_memory/*.py
+!packages/wyw_distillation/src/wyw_distillation/*.py
+!packages/wyw_providers/src/wyw_providers/*.py
+!packages/wyw_redaction/src/wyw_redaction/*.py
