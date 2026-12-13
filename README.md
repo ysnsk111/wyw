@@ -12,13 +12,15 @@ A collection of small, independent Python libraries for temporal data, evidence-
 
 ### 包含的库
 
-| 包名 | 用途 |
-| --- | --- |
-| `wyw-temporal` | 时区感知的时间原语，明确区分事件发生时间与系统记录/获知时间。 |
-| `wyw-memory` | 带有认知状态标签和来源引用的不可变记忆声明。 |
-| `wyw-distillation` | 带来源引用、需要用户明确确认的蒸馏提案数据结构。 |
-| `wyw-providers` | 与具体厂商无关的模型描述、适配器协议和注册表。 |
-| `wyw-redaction` | 对常见凭据和联系方式进行第一轮启发式脱敏。 |
+| 包名 | 解决的问题 | 适用场景与主要能力 |
+| --- | --- | --- |
+| `wyw-temporal` | 一件事“何时发生”与系统“何时记录/得知”不是同一个时间。 | 用于聊天记录整理、事件时间线和迟到信息回填。提供带时区的 ISO-8601 时间解析，以及分别保存 `event_time` 与 `recorded_at` 的 `TimelineStamp`；拒绝没有明确时区偏移的时间值，不擅自补日期或时区。 |
+| `wyw-memory` | 记忆条目需要说明它是观察到的、用户转述的、推断的，还是未知的。 | 用于构建可审查的结构化记忆。`MemoryClaim` 保存声明内容、认知状态、来源引用、可选置信度和用户批准标记；避免把推断与已知事实混为一谈。 |
+| `wyw-distillation` | 从长对话或资料提炼出的候选记忆，不应未经确认就直接成为正式记忆。 | 用于“提取候选内容 → 展示来源 → 等待用户确认”的蒸馏流程。`DistillationProposal` 保存摘要、至少一个来源引用和提案状态；它只表达提案，不负责写入或修改记忆库。 |
+| `wyw-providers` | 应用不应把业务逻辑绑定到某一家模型服务商，也不应把密钥混入模型元数据。 | 用于接入或切换不同模型服务。提供 `ModelDescriptor`、服务状态、`ProviderAdapter` 协议和 `ProviderRegistry`；适配器负责列出模型与健康检查，密钥由独立的凭据管理层处理。本包不包含厂商 SDK。 |
+| `wyw-redaction` | 对外分享文本前，需要先识别并遮盖一部分常见敏感字符串。 | 用于日志、摘录或导入文本的初步清理。`redact_text()` 可替换识别到的 Bearer/API token、邮箱和类似电话号码的数字串。它是启发式预处理，不是匿名化方案，可能漏检或误伤普通数字。 |
+
+这些包可以独立使用，也可以按数据处理流程组合：先用 `wyw-redaction` 做初步清理，再用 `wyw-temporal` 规范时间、用 `wyw-memory` 表达带证据的声明，最后由 `wyw-distillation` 组织待确认的候选记忆；需要调用模型服务时，再通过 `wyw-providers` 抽象服务商差异。这个组合只是参考，各包之间没有强制运行时依赖。
 
 ### 设计原则
 
@@ -58,13 +60,15 @@ GPL-3.0-only，详见 [LICENSE](LICENSE)。
 
 ### Packages
 
-| Package | Purpose |
-| --- | --- |
-| `wyw-temporal` | Timezone-aware primitives that distinguish event time from record/knowledge time. |
-| `wyw-memory` | Immutable memory claims with explicit epistemic labels and source references. |
-| `wyw-distillation` | Source-linked distillation proposal records that require explicit user confirmation. |
-| `wyw-providers` | Provider-neutral model descriptors, adapter protocol, and registry. |
-| `wyw-redaction` | Heuristic first-pass redaction for common credentials and contact patterns. |
+| Package | Problem it addresses | Typical use and main capabilities |
+| --- | --- | --- |
+| `wyw-temporal` | An event's occurrence time can differ from when an application records or learns about it. | Useful for conversation imports, event timelines, and late-arriving information. Parses timezone-aware ISO-8601 values and provides `TimelineStamp` to keep `event_time` separate from `recorded_at`. It rejects timestamps without an explicit UTC offset and does not invent missing dates or zones. |
+| `wyw-memory` | A memory item should distinguish direct observation, user-reported information, inference, and unknowns. | Useful for reviewable structured memory. `MemoryClaim` stores the claim, epistemic status, source references, optional confidence, and an approval flag, helping prevent inference from being presented as established fact. |
+| `wyw-distillation` | Candidate facts extracted from long conversations or documents should not become permanent memory without review. | Useful for a workflow of extracting candidates, showing their sources, and waiting for user confirmation. `DistillationProposal` stores a summary, at least one source reference, and a proposal status. It models proposals; it does not write to or mutate a memory store. |
+| `wyw-providers` | Application logic should not be tightly coupled to one model vendor, and credentials should not be mixed into model metadata. | Useful when integrating or switching model services. It defines `ModelDescriptor`, provider status labels, the `ProviderAdapter` protocol, and `ProviderRegistry`. Adapters list models and perform health checks; secrets belong in a separate credential-management layer. No vendor SDKs are included. |
+| `wyw-redaction` | Text shared externally may need a preliminary pass to mask common sensitive strings. | Useful for initial cleanup of logs, excerpts, or imported text. `redact_text()` replaces recognized Bearer/API tokens, email addresses, and phone-like numeric strings. This is heuristic preprocessing, not anonymization; it can miss sensitive data or redact ordinary numbers. |
+
+The packages can be used independently or composed in a data workflow: apply `wyw-redaction` for an initial cleanup, normalize timestamps with `wyw-temporal`, represent evidence-aware claims with `wyw-memory`, and prepare reviewable candidates with `wyw-distillation`. Use `wyw-providers` when model-service integration is needed. This is an example composition, not a mandatory pipeline; the packages have no forced runtime dependency on one another.
 
 ### Design principles
 
@@ -104,13 +108,15 @@ GPL-3.0-only. See [LICENSE](LICENSE).
 
 ### パッケージ
 
-| パッケージ | 用途 |
-| --- | --- |
-| `wyw-temporal` | イベント発生時刻と記録・認識時刻を区別する、タイムゾーン対応の時間プリミティブ。 |
-| `wyw-memory` | 認識上の状態ラベルと情報源への参照を持つ、不変のメモリクレーム。 |
-| `wyw-distillation` | 情報源への参照を保持し、ユーザーによる明示的な確認を必要とする蒸留提案。 |
-| `wyw-providers` | 特定ベンダーに依存しないモデル記述、アダプタープロトコル、レジストリ。 |
-| `wyw-redaction` | 一般的な認証情報や連絡先パターンを対象とする、初期段階のヒューリスティックなマスキング。 |
+| パッケージ | 解決する課題 | 主な用途と機能 |
+| --- | --- | --- |
+| `wyw-temporal` | 出来事が発生した時刻と、アプリケーションが記録・認識した時刻は異なる場合があります。 | 会話データの取り込み、イベントタイムライン、後から届いた情報の整理に使用します。タイムゾーン付き ISO-8601 の解析と、`event_time` と `recorded_at` を分けて保持する `TimelineStamp` を提供します。UTC オフセットのない時刻は拒否し、不明な日付やタイムゾーンを推測しません。 |
+| `wyw-memory` | 記憶項目では、直接観察した情報、ユーザーからの報告、推論、不明な情報を区別する必要があります。 | 検証可能な構造化メモリの構築に使用します。`MemoryClaim` は内容、認識状態、情報源への参照、任意の確信度、ユーザー承認フラグを保持し、推論を確定事実として扱うことを防ぎます。 |
+| `wyw-distillation` | 会話や文書から抽出した候補情報を、確認なしに正式な記憶へ登録すべきではありません。 | 候補の抽出、出典の提示、ユーザー確認を待つ蒸留フローに使用します。`DistillationProposal` は要約、少なくとも一つの出典参照、提案状態を保持します。提案を表現するものであり、メモリストアへの書き込みや変更は行いません。 |
+| `wyw-providers` | アプリケーションのロジックが特定のモデル提供元に強く依存したり、認証情報がモデルのメタデータに混在したりすることを避けます。 | 複数のモデルサービスの統合や切り替えに使用します。`ModelDescriptor`、プロバイダー状態、`ProviderAdapter` プロトコル、`ProviderRegistry` を提供します。アダプターはモデル一覧とヘルスチェックを実装し、秘密情報は別の認証情報管理層で扱います。ベンダー SDK は含みません。 |
+| `wyw-redaction` | 外部共有前のテキストから、一般的な機密文字列を事前にマスキングする必要があります。 | ログ、抜粋、インポートしたテキストの初期処理に使用します。`redact_text()` は検出した Bearer/API トークン、メールアドレス、電話番号に似た数字列を置換します。これはヒューリスティックな前処理であり、匿名化ではありません。機密情報を見逃したり、通常の数字を誤って置換したりする可能性があります。 |
+
+各パッケージは単独でも利用でき、データ処理フローに組み合わせることもできます。例えば、`wyw-redaction` で初期マスキングを行い、`wyw-temporal` で時刻を正規化し、`wyw-memory` で根拠付きの情報を表現し、`wyw-distillation` で確認待ちの候補を作成します。モデルサービスとの連携には `wyw-providers` を利用できます。これは組み合わせ例であり、必須の処理順序ではありません。各パッケージ間に強制的な実行時依存関係はありません。
 
 ### 設計原則
 
