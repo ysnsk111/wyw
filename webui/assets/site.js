@@ -66,11 +66,11 @@
     const tabs=document.querySelectorAll(".code-tab");[d.cloneTab,d.pullTab,d.installTab].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=v});copyButton.textContent=d.copy;updateCommand();
     const principles=document.querySelectorAll(".principle-grid>div");[d.principle1,d.principle2,d.principle3,d.principle4].forEach((v,i)=>{if(principles[i])principles[i].querySelector("h3").textContent=v});[d.principle1Desc,d.principle2Desc,d.principle3Desc,d.principle4Desc].forEach((v,i)=>{if(principles[i])principles[i].querySelector("p").textContent=v});
     const closeLinks=document.querySelectorAll(".closing-actions a");if(closeLinks[0])closeLinks[0].textContent=d.repository;if(closeLinks[1])closeLinks[1].textContent=d.release;
-    const languageButton=$(".language-toggle");languageButton.textContent=next==="en"?"中文":"EN";languageButton.setAttribute("aria-label",next==="en"?"切换到中文":"Switch to English");languageButton.title=next==="en"?"Switch to Chinese":"Switch to English";
+    const languageButton=$(".language-toggle");languageButton.textContent=next==="en"?"中文":"EN";languageButton.setAttribute("aria-label",next==="en"?"Switch to Chinese":"Switch to English");languageButton.setAttribute("aria-pressed",String(next==="zh"));languageButton.title=next==="en"?"Switch to Chinese":"Switch to English";
     const replayLabel=$("#replay-terminal");if(replayLabel)replayLabel.textContent=d.replay;
     runId++;terminal.textContent=finalText;caption.textContent=d.terminalCaption;
   }
-  $(".language-toggle").addEventListener("click",()=>applyLanguage(language==="en"?"zh":"en"));
+  $(".language-toggle").addEventListener("click",(event)=>{event.preventDefault();applyLanguage(language==="en"?"zh":"en")});
   replay.addEventListener("click",playTerminal);applyLanguage("en");playTerminal();
   const themeButton=$(".theme-toggle");themeButton.addEventListener("click",()=>{const dark=document.body.classList.toggle("dark");themeButton.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme")});
 })();
