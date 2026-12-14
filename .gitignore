@@ -105,3 +105,12 @@ logs/
 !packages/wyw_distillation/src/wyw_distillation/*.py
 !packages/wyw_providers/src/wyw_providers/*.py
 !packages/wyw_redaction/src/wyw_redaction/*.py
+
+# Public static project introduction site.
+!/webui/
+/webui/*
+!/webui/index.html
+!/webui/assets/
+/webui/assets/*
+!/webui/assets/site.css
+!/webui/assets/site.js

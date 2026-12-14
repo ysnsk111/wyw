@@ -2,6 +2,8 @@
 
 A collection of small, independent Python libraries for temporal data, evidence-aware memory records, reviewable distillation proposals, model-provider contracts, and conservative text redaction.
 
+**Project introduction:** https://wyw.veyino.org
+
 本仓库提供一组轻量、可独立复用的 Python 基础库，涵盖时间语义、带证据来源的记忆记录、需经人工审核的蒸馏提案、模型服务提供方接口，以及保守型文本脱敏工具。
 
 時間情報、根拠を追跡できるメモリレコード、人による確認を前提とした蒸留提案、モデルプロバイダー向けインターフェース、保守的なテキストマスキングを扱う、小規模で独立利用可能な Python ライブラリ集です。
